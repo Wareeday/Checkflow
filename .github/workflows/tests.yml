@@ -28,3 +28,31 @@ jobs:
       - name: Test desktop extension in VS Code
         if: matrix.node == 22
         run: xvfb-run -a npm run test:vscode
+  release:
+    needs: test
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Package the tested tag
+        run: |
+          version=$(node -p "require('./package.json').version")
+          test "v$version" = "$GITHUB_REF_NAME"
+          npm ci --ignore-scripts
+          npm pack --pack-destination .
+          cp dist/index.html dist/checkflow.html
+          mv "wareeday-checkflow-$version.tgz" dist/
+          (cd extension && npx --yes @vscode/vsce@3.6.2 package --no-dependencies -o "../dist/checkflow-$version.vsix")
+          cd dist
+          sha256sum checkflow.html *.vsix *.tgz > SHA256SUMS
+      - name: Attach files to the prepared release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "$GITHUB_REF_NAME" dist/checkflow.html dist/*.vsix dist/*.tgz dist/SHA256SUMS --clobber

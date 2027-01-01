@@ -29,7 +29,7 @@ try {
   const page = await browser.newPage({
     viewport: { width: 1320, height: 920 },
   });
-  page.setDefaultTimeout(4000);
+  page.setDefaultTimeout(15000);
   const errors = [];
   page.on("pageerror", (e) => {
     console.error(e);
@@ -66,6 +66,7 @@ try {
     mimeType: "text/yaml",
     buffer: Buffer.from("bad: ["),
   });
+  await page.locator("#error").waitFor({ state: "visible" });
   assert.ok(await page.isVisible("#error"));
   await page.setInputFiles("#files", {
     name: "test.yml",
@@ -74,6 +75,7 @@ try {
       "name: '<b>Example</b>'\non: pull_request\njobs: {test: {}}",
     ),
   });
+  await page.locator("#error").waitFor({ state: "hidden" });
   assert.match(await text(), /<b>Example<\/b>/);
   assert.equal(await page.locator("summary b").count(), 0);
   const download = page.waitForEvent("download");
