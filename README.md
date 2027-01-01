@@ -8,7 +8,7 @@
 
 ## Workflow lab and VS Code
 
-[Open dashboard](https://checkflow-wareeday.pages.dev/)
+[Open dashboard](https://checkflow-wareeday.pages.dev/) · [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=Wareeday.checkflow)
 
 [Download the offline dashboard](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow.html) · [Install the VSIX](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow-0.2.0.vsix) · [Usage guide](docs/dashboard.md)
 
