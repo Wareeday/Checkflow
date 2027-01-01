@@ -8,9 +8,11 @@
 
 ## Workflow lab and VS Code
 
+[Open dashboard](https://checkflow-wareeday.pages.dev/)
+
 [Download the offline dashboard](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow.html) · [Install the VSIX](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow-0.2.0.vsix) · [Usage guide](docs/dashboard.md)
 
-Open the downloaded HTML in a browser. Try adding `api/server.ts` on its own line to see the missing API check trigger. Import your own workflow YAML to compare revisions locally.
+Open the dashboard online or download the HTML for offline use. Try adding `api/server.ts` on its own line to see the missing API check trigger. Import your own workflow YAML to compare revisions locally.
 
 In VS Code, choose **Extensions → … → Install from VSIX…** and select the downloaded file. Open a trusted Git repository, then run **CheckFlow: Open Dashboard**. The Explorer panel shows workflow decisions as you save. [Extension settings](extension/README.md)
 
