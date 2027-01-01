@@ -1,0 +1,92 @@
+name: Publish CheckFlow
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Destination
+        type: choice
+        options: [both, pages, marketplace]
+        default: both
+  push:
+    branches: [main]
+    paths: [.github/checkflow-release.json]
+concurrency:
+  group: publish-checkflow
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  publish:
+    if: github.repository == 'Wareeday/Checkflow' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      pages: ${{ steps.pages.outputs.url }}
+      marketplace: ${{ steps.marketplace.outputs.url }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Check publishing access
+        id: access
+        env:
+          PAGES: ${{ inputs.target != 'marketplace' && secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+          MARKET: ${{ inputs.target != 'pages' && secrets.VSCE_PAT != '' }}
+        run: |
+          echo "pages=$PAGES" >> "$GITHUB_OUTPUT"
+          echo "market=$MARKET" >> "$GITHUB_OUTPUT"
+          echo "Cloudflare enabled: $PAGES" >> "$GITHUB_STEP_SUMMARY"
+          echo "Marketplace enabled: $MARKET" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$PAGES" != true && "$MARKET" != true ]]; then
+            echo "::warning::No publishing credentials for the selected destinations. See docs/publishing.md."
+          fi
+      - name: Install Wrangler
+        if: steps.access.outputs.pages == 'true'
+        run: npm install --prefix "$RUNNER_TEMP/pages" --ignore-scripts --no-audit --no-fund wrangler@4.177.0
+      - name: Deploy and verify Cloudflare Pages
+        if: steps.access.outputs.pages == 'true'
+        id: pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: PATH="$RUNNER_TEMP/pages/node_modules/.bin:$PATH" node scripts/publish.js pages
+      - name: Install VS Code publishing tools
+        if: "!cancelled() && steps.access.outputs.market == 'true'"
+        id: vsce
+        run: npm install --prefix "$RUNNER_TEMP/market" --ignore-scripts --no-audit --no-fund @vscode/vsce@3.6.2
+      - name: Publish and verify Marketplace listing
+        if: "!cancelled() && steps.vsce.outcome == 'success'"
+        id: marketplace
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: PATH="$RUNNER_TEMP/market/node_modules/.bin:$PATH" node scripts/publish.js marketplace
+  readme:
+    needs: publish
+    if: "!cancelled() && (needs.publish.outputs.pages != '' || needs.publish.outputs.marketplace != '')"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - name: Add verified public links
+        env:
+          PAGES_URL: ${{ needs.publish.outputs.pages }}
+          LISTING_URL: ${{ needs.publish.outputs.marketplace }}
+        run: |
+          node scripts/publish.js links
+          if ! git diff --quiet -- README.md; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add README.md
+            git commit -m "Link verified CheckFlow downloads and services"
+            git push origin HEAD:main
+          fi
