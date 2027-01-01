@@ -1,0 +1,15 @@
+name: API
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'api/**'
+      - '!api/docs/**'
+  push:
+    tags: ['v*']
+jobs:
+  verify:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Example"

@@ -1,0 +1,12 @@
+scenarios:
+  - name: Documentation only
+    files: [api/docs/start.md]
+    required: [gate]
+    expect: {api.yml: SKIP, gate.yml: RUN}
+  - name: API update
+    files: [api/app.js]
+    required: [Backend Tests]
+    expect: {api.yml: RUN}
+  - name: Queue
+    event: merge_group
+    expect: {gate.yml: RUN, api.yml: SKIP}
