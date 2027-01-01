@@ -1,6 +1,6 @@
 {
   "name": "@wareeday/checkflow",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "type": "module",
   "license": "Apache-2.0",
   "description": "Explain blocked pull requests and test GitHub Actions triggers on real changes",
@@ -14,12 +14,17 @@
   "files": [
     "src",
     "docs",
-    "examples"
+    "examples",
+    "dist/template.html"
   ],
   "scripts": {
     "test": "node --test",
-    "format": "prettier --write src tests package.json",
-    "check": "prettier --check src tests package.json"
+    "format": "prettier --write src tests web scripts extension/*.js extension/package.json e2e package.json",
+    "check": "prettier --check src tests web scripts extension/*.js extension/package.json e2e package.json",
+    "build": "node scripts/build.js",
+    "prepack": "npm run build",
+    "test:web": "node e2e/browser.js",
+    "test:vscode": "node e2e/vscode.js"
   },
   "dependencies": {
     "commander": "^14.0.3",
@@ -27,6 +32,9 @@
     "yaml": "^2.9.1"
   },
   "devDependencies": {
+    "@vscode/test-electron": "^2.5.2",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3"
   }
 }

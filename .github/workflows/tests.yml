@@ -19,3 +19,12 @@ jobs:
       - run: npm run check
       - run: npm test
       - run: cd examples && node ../src/cli.js test
+      - run: npm run build
+      - name: Test interactive dashboard
+        if: matrix.node == 22
+        env:
+          CHROMIUM_PATH: /usr/bin/google-chrome
+        run: npm run test:web
+      - name: Test desktop extension in VS Code
+        if: matrix.node == 22
+        run: xvfb-run -a npm run test:vscode

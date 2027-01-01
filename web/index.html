@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'nonce-CF_NONCE'; script-src 'nonce-CF_NONCE'; img-src data:; base-uri 'none'; form-action 'none'"
+    />
+    <title>CheckFlow · Workflow lab</title>
+    <style nonce="CF_NONCE">
+      CF_CSS
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap bar">
+        <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+          <rect width="34" height="34" rx="10" fill="#414adc" />
+          <path
+            d="M8 17l6 6 12-13M10 9h6"
+            stroke="white"
+            fill="none"
+            stroke-width="3"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          />
+        </svg>
+        <strong>CheckFlow</strong><span class="divider">/</span
+        ><span id="project"></span>
+        <div class="actions">
+          <button id="reset">Reset</button
+          ><button id="upload">Import YAML</button
+          ><input
+            type="file"
+            multiple
+            hidden
+            id="files"
+            accept=".yaml,.yml"
+          /><button id="export" class="primary">Export JSON ↓</button>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="title">
+        <div>
+          <h1>Workflow lab</h1>
+          <p id="subtitle"></p>
+        </div>
+        <span class="local" id="mode"></span>
+      </div>
+      <div id="error" role="alert" hidden></div>
+      <div class="layout">
+        <aside>
+          <div class="panel form">
+            <h2>Trigger scenario</h2>
+            <label
+              >Event<select id="event">
+                <option value="pull_request">Pull request</option>
+                <option value="push">Push</option>
+                <option value="merge_group">Merge queue</option>
+                <option value="pull_request_target">Pull request target</option>
+              </select></label
+            >
+            <label id="activity"
+              >Activity<select id="action">
+                <option>opened</option>
+                <option>synchronize</option>
+                <option>reopened</option>
+                <option>closed</option>
+                <option>ready_for_review</option>
+                <option>edited</option>
+                <option>labeled</option>
+              </select></label
+            >
+            <label id="branchLabel"
+              ><span>Target branch</span><input id="branch" placeholder="main"
+            /></label>
+            <label hidden id="tagLabel"
+              >Tag (optional)<input id="tag" placeholder="v1.0.0"
+            /></label>
+            <label id="pathsLabel"
+              >Changed files <small>One per line</small
+              ><textarea
+                rows="5"
+                id="paths"
+                spellcheck="false"
+                placeholder="src/app.js"
+              ></textarea>
+            </label>
+            <label
+              >Required checks <small>One per line</small
+              ><textarea
+                id="required"
+                rows="2"
+                spellcheck="false"
+                placeholder="Job name"
+              ></textarea>
+            </label>
+            <label id="messageLabel"
+              >Commit message<input id="message" placeholder="Optional"
+            /></label>
+            <button id="save">+ Save scenario</button>
+          </div>
+          <p class="foot">
+            Predictions use trigger rules. Job conditions and runner results can
+            differ.
+          </p>
+        </aside>
+        <section>
+          <nav aria-label="Analysis">
+            <button data-tab="Overview">Overview</button
+            ><button data-tab="Coverage">File coverage</button
+            ><button data-tab="Replay">Replay</button
+            ><button data-tab="PR" hidden>PR checks</button>
+          </nav>
+          <div id="results"></div>
+        </section>
+      </div>
+    </main>
+    <script nonce="CF_NONCE" id="data" type="application/json">
+      CF_PAYLOAD
+    </script>
+    <script nonce="CF_NONCE">
+      CF_JS;
+    </script>
+  </body>
+</html>

@@ -6,6 +6,16 @@
 
 **Why is my PR still waiting for a check?** CheckFlow links GitHub's reported state to the workflow filters that could explain a missing job. Replay your proposed YAML against recent PRs before it reaches the default branch.
 
+## Workflow lab and VS Code
+
+[Download the offline dashboard](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow.html) · [Install the VSIX](https://github.com/Wareeday/Checkflow/releases/download/v0.2.0/checkflow-0.2.0.vsix) · [Usage guide](docs/dashboard.md)
+
+Open the downloaded HTML in a browser. Try adding `api/server.ts` on its own line to see the missing API check trigger. Import your own workflow YAML to compare revisions locally.
+
+In VS Code, choose **Extensions → … → Install from VSIX…** and select the downloaded file. Open a trusted Git repository, then run **CheckFlow: Open Dashboard**. The Explorer panel shows workflow decisions as you save. [Extension settings](extension/README.md)
+
+![Workflow lab showing a required check at risk and a job dependency graph](docs/workflow-lab.png)
+
 ## Try a blocked check in 30 seconds
 
 Use Node 22.12+ and Git. No account or runner needed for this example.
@@ -28,10 +38,11 @@ The example exits 1 intentionally. Try `api/app.js` instead to see both workflow
 
 ## Install and use
 
-From the cloned project's root, run `npm link --ignore-scripts`. Run CheckFlow from the root of the repository you want to inspect. Online commands use the [GitHub CLI](https://cli.github.com/) and its active account. CheckFlow makes read-only API calls. It never runs workflow steps.
+From the cloned project's root, run `npm run build` followed by `npm link --ignore-scripts`. Run CheckFlow from the root of the repository you want to inspect. Online commands use the [GitHub CLI](https://cli.github.com/) and its active account. CheckFlow makes read-only API calls. It never runs workflow steps.
 
 | Command | What you get |
 | --- | --- |
+| `checkflow dashboard --base origin/main` | Write an interactive report to `checkflow.html` |
 | `checkflow predict --base origin/main --branch main` | Local PR prediction from the merge base through working changes and untracked files |
 | `checkflow predict --event push --tag v1.2.0` | Tag filter decisions |
 | `checkflow why 247 --repo owner/repo` | Live merge state, reviews, head checks, missing requirements and trigger estimates |

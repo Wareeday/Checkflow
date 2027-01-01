@@ -1,0 +1,99 @@
+{
+  "name": "checkflow",
+  "displayName": "CheckFlow",
+  "description": "Predict workflow triggers, inspect required checks and explore job dependencies.",
+  "publisher": "Wareeday",
+  "version": "0.2.0",
+  "license": "Apache-2.0",
+  "repository": "https://github.com/Wareeday/Checkflow.git",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./out/main.cjs",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false
+    },
+    "virtualWorkspaces": {
+      "supported": false
+    }
+  },
+  "activationEvents": [
+    "workspaceContains:.github/workflows/*.yml",
+    "workspaceContains:.github/workflows/*.yaml"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "checkflow.refresh",
+        "title": "CheckFlow: Refresh Predictions",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "checkflow.open",
+        "title": "CheckFlow: Open Dashboard",
+        "icon": "$(graph)"
+      },
+      {
+        "command": "checkflow.folder",
+        "title": "CheckFlow: Choose Workspace Folder",
+        "icon": "$(folder-opened)"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "checkflow.results",
+          "name": "CheckFlow"
+        }
+      ]
+    },
+    "menus": {
+      "view/title": [
+        {
+          "command": "checkflow.refresh",
+          "when": "view == checkflow.results",
+          "group": "navigation@1"
+        },
+        {
+          "command": "checkflow.open",
+          "when": "view == checkflow.results",
+          "group": "navigation@2"
+        },
+        {
+          "command": "checkflow.folder",
+          "when": "view == checkflow.results && workspaceFolderCount > 1"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "CheckFlow",
+      "properties": {
+        "checkflow.base": {
+          "type": "string",
+          "default": "",
+          "description": "Git comparison ref. Defaults to origin/<target>, local target or HEAD.",
+          "scope": "resource"
+        },
+        "checkflow.target": {
+          "type": "string",
+          "default": "main",
+          "description": "Target branch for pull requests.",
+          "scope": "resource"
+        },
+        "checkflow.required": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [],
+          "description": "Static job names required by branch policy.",
+          "scope": "resource"
+        }
+      }
+    }
+  }
+}

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { dashboard } from "./dashboard.js";
 import { Command } from "commander";
 import fs from "node:fs";
 import { parse, stringify } from "yaml";
@@ -243,6 +244,22 @@ cli
       lines.push("end");
     }
     output({ mermaid: lines.join("\n") }, lines);
+  });
+cli
+  .command("dashboard")
+  .description("Write an interactive, offline HTML report")
+  .option("--base <ref>", "comparison revision", "HEAD")
+  .option("--branch <name>", "PR target", "main")
+  .option("--required <names...>")
+  .option("--last <n>", "include closed PR replay cases", count)
+  .option("--pr <number>", "include a live GitHub PR report", count)
+  .option("-o, --output <path>", "new report file", "checkflow.html")
+  .action((o) => {
+    if (o.last > 100) throw Error("Use --last 1..100");
+    const file = dashboard(o);
+    output({ file }, [
+      "Open " + file + " in a browser. Keep repository reports private.",
+    ]);
   });
 try {
   cli.parse();

@@ -3,3 +3,8 @@ node_modules/
 coverage/
 *.tgz
 .DS_Store
+dist/
+extension/out/
+*.vsix
+checkflow.html
+.vscode-test/
