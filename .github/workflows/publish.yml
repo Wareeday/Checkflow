@@ -41,7 +41,8 @@ jobs:
           echo "Cloudflare enabled: $PAGES" >> "$GITHUB_STEP_SUMMARY"
           echo "Marketplace enabled: $MARKET" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$PAGES" != true && "$MARKET" != true ]]; then
-            echo "::warning::No publishing credentials for the selected destinations. See docs/publishing.md."
+            echo "::error::No publishing credentials for the selected destinations. See docs/publishing.md."
+            exit 1
           fi
       - name: Install Wrangler
         if: steps.access.outputs.pages == 'true'
@@ -64,6 +65,26 @@ jobs:
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: PATH="$RUNNER_TEMP/market/node_modules/.bin:$PATH" node scripts/publish.js marketplace
+      - name: Confirm selected publications
+        if: "!cancelled() && steps.access.outcome == 'success'"
+        env:
+          TARGET: ${{ inputs.target || 'both' }}
+          PAGES_URL: ${{ steps.pages.outputs.url }}
+          LISTING_URL: ${{ steps.marketplace.outputs.url }}
+        run: |
+          missing=0
+          for service in pages marketplace; do
+            if [[ "$TARGET" != both && "$TARGET" != "$service" ]]; then continue; fi
+            url="$PAGES_URL"
+            if [[ "$service" == marketplace ]]; then url="$LISTING_URL"; fi
+            if [[ -z "$url" ]]; then
+              echo "::error::$service was requested but publication was not verified. Check credentials and deployment logs."
+              missing=1
+            else
+              echo "Verified $service at $url" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          done
+          exit "$missing"
   readme:
     needs: publish
     if: "!cancelled() && (needs.publish.outputs.pages != '' || needs.publish.outputs.marketplace != '')"

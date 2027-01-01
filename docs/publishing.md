@@ -17,6 +17,6 @@ Sign in to [Manage publishers](https://marketplace.visualstudio.com/manage) and 
 ## Release procedure
 
 1. Verify the release locally against its SHA256SUMS. Set the version and the two expected hashes in `.github/checkflow-release.json`. Pushing a change to this file on main starts publication.
-2. To retry after adding credentials, select **Run workflow** on main. Choose `pages`, `marketplace` or `both`. Unconfigured destinations are skipped.
+2. To retry after adding credentials, select **Run workflow** on main. Choose `pages`, `marketplace` or `both`. Choose a single destination when only one is configured. A missing credential or unverified URL for a requested destination marks the run as failed. Verified links for the other destination are still written.
 3. Inspect the summary. The Pages job uses static direct upload and the free pages.dev hostname. Only the sample dashboard and HTTP headers are staged. Imported files stay in the visitor's browser. No repository snapshots, custom domains, Workers or billing changes are involved.
 4. If Microsoft is still reviewing a listing, rerun after review. The client skips an already published version. Existing verified links are preserved when publishing one destination.

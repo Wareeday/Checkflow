@@ -8,3 +8,5 @@ extension/out/
 *.vsix
 checkflow.html
 .vscode-test/
+.wrangler/
+.dev.vars*
